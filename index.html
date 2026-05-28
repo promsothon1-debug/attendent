@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធគ្រប់គ្រងវត្តមានគ្រូបង្រៀន</title>
+    <!-- Google Fonts: Kantumruy Pro -->
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --danger-color: #e74c3c;
+            --light-bg: #f4f7f6;
+            --white: #ffffff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Kantumruy Pro', sans-serif;
+        }
+
+        body {
+            background-color: var(--light-bg);
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+        }
+
+        /* Form Styling */
+        .card {
+            background: var(--white);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        input, select, textarea {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            border-color: var(--secondary-color);
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            height: 100%;
+            padding-top: 25px;
+        }
+
+        /* Buttons */
+        .btn-container {
+            margin-top: 20px;
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 25px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-save { background-color: var(--success-color); color: white; }
+        .btn-exit { background-color: var(--danger-color); color: white; }
+        .btn-edit { background-color: #f39c12; color: white; padding: 5px 10px; font-size: 0.8rem; }
+        .btn-delete { background-color: var(--danger-color); color: white; padding: 5px 10px; font-size: 0.8rem; }
+
+        .btn:hover { opacity: 0.8; }
+
+        /* Search Section */
+        .search-container {
+            margin-bottom: 20px;
+        }
+
+        .search-input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            border-radius: 20px;
+            border: 1px solid #ddd;
+        }
+
+        /* Table Styling */
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: var(--white);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+            font-size: 0.85rem;
+        }
+
+        th {
+            background-color: var(--primary-color);
+            color: white;
+        }
+
+        tr:hover { background-color: #f9f9f9; }
+
+        .status-badge {
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .form-grid { grid-template-columns: 1fr 1fr; }
+            .btn-container { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>📝 ប្រព័ន្ធស្រង់វត្តមានគ្រូបង្រៀន</h1>
+    </header>
+
+    <!-- Form Section -->
+    <div class="card">
+        <form id="attendanceForm">
+            <input type="hidden" id="editIndex" value="-1">
+            <div class="form-grid">
+                <div class="form-group">
+                    <label>ឈ្មោះគ្រូបង្រៀន</label>
+                    <input type="text" id="teacherName" required placeholder="បញ្ចូលឈ្មោះ...">
+                </div>
+                <div class="form-group">
+                    <label>ភេទ</label>
+                    <select id="gender">
+                        <option value="ប្រុស">ប្រុស</option>
+                        <option value="ស្រី">ស្រី</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>វេន</label>
+                    <select id="session">
+                        <option value="ពេលព្រឹក">ពេលព្រឹក</option>
+                        <option value="ពេលរសៀល">ពេលរសៀល</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>ម៉ោងចូល</label>
+                    <input type="time" id="timeIn">
+                </div>
+                <div class="form-group">
+                    <label>ហត្ថលេខា (ចូល)</label>
+                    <input type="text" id="sigIn" placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា">
+                </div>
+                <div class="form-group">
+                    <label>ម៉ោងចេញ</label>
+                    <input type="time" id="timeOut">
+                </div>
+                <div class="form-group">
+                    <label>ហត្ថលេខា (ចេញ)</label>
+                    <input type="text" id="sigOut" placeholder="ឈ្មោះអ្នកចុះហត្ថលេខា">
+                </div>
+            </div>
+
+            <div class="form-grid" style="margin-top: 15px;">
+                <div class="checkbox-group">
+                    <input type="checkbox" id="leavePermitted"> <label for="leavePermitted">ច្បាប់</label>
+                    <input type="checkbox" id="absent"> <label for="absent">អត់ច្បាប់</label>
+                    <input type="checkbox" id="isLate"> <label for="isLate">មកយឺត</label>
+                </div>
+                <div class="form-group">
+                    <label>មូលហេតុយឺត</label>
+                    <input type="text" id="lateReason" placeholder="...">
+                </div>
+                <div class="checkbox-group">
+                    <input type="checkbox" id="earlyLeave"> <label for="earlyLeave">ចេញមុន</label>
+                </div>
+                <div class="form-group">
+                    <label>មូលហេតុចេញមុន</label>
+                    <input type="text" id="earlyReason" placeholder="...">
+                </div>
+                <div class="form-group">
+                    <label>ផ្សេងៗ/កំណត់សម្គាល់</label>
+                    <input type="text" id="otherNotes" placeholder="...">
+                </div>
+            </div>
+
+            <div class="btn-container">
+                <button type="button" class="btn btn-exit" onclick="exitApp()">ចាកចេញ</button>
+                <button type="submit" class="btn btn-save" id="saveBtn">រក្សាទុកទិន្នន័យ</button>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table Section -->
+    <div class="card">
+        <div class="search-container">
+            <input type="text" class="search-input" id="searchInput" onkeyup="searchTeacher()" placeholder="ស្វែងរកតាមឈ្មោះ...">
+        </div>
+        <div class="table-responsive">
+            <table id="attendanceTable">
+                <thead>
+                    <tr>
+                        <th>ឈ្មោះ</th>
+                        <th>ភេទ</th>
+                        <th>វេន</th>
+                        <th>ចូល-ចេញ</th>
+                        <th>ស្ថានភាព</th>
+                        <th>មូលហេតុ</th>
+                        <th>ផ្សេងៗ</th>
+                        <th>សកម្មភាព</th>
+                    </tr>
+                </thead>
+                <tbody id="tableBody">
+                    <!-- Data will be inserted here -->
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Load Data when start
+    let attendanceData = JSON.parse(localStorage.getItem('teacherAttendance')) || [];
+    renderTable();
+
+    // Form Submit (Save or Update)
+    document.getElementById('attendanceForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const editIndex = document.getElementById('editIndex').value;
+        const entry = {
+            name: document.getElementById('teacherName').value,
+            gender: document.getElementById('gender').value,
+            session: document.getElementById('session').value,
+            timeIn: document.getElementById('timeIn').value,
+            sigIn: document.getElementById('sigIn').value,
+            timeOut: document.getElementById('timeOut').value,
+            sigOut: document.getElementById('sigOut').value,
+            leave: document.getElementById('leavePermitted').checked,
+            absent: document.getElementById('absent').checked,
+            isLate: document.getElementById('isLate').checked,
+            lateReason: document.getElementById('lateReason').value,
+            earlyLeave: document.getElementById('earlyLeave').checked,
+            earlyReason: document.getElementById('earlyReason').value,
+            notes: document.getElementById('otherNotes').value,
+            date: new Date().toLocaleDateString('km-KH')
+        };
+
+        if (editIndex === "-1") {
+            attendanceData.push(entry);
+        } else {
+            attendanceData[editIndex] = entry;
+            document.getElementById('editIndex').value = "-1";
+            document.getElementById('saveBtn').innerText = "រក្សាទុកទិន្នន័យ";
+        }
+
+        saveToLocalStorage();
+        renderTable();
+        this.reset();
+    });
+
+    // Render Table
+    function renderTable(filterData = null) {
+        const dataToDisplay = filterData || attendanceData;
+        const tbody = document.getElementById('tableBody');
+        tbody.innerHTML = '';
+
+        dataToDisplay.forEach((item, index) => {
+            let status = [];
+            if (item.leave) status.push('<span class="status-badge" style="background:#f39c12">ច្បាប់</span>');
+            if (item.absent) status.push('<span class="status-badge" style="background:#e74c3c">អត់ច្បាប់</span>');
+            if (item.isLate) status.push('<span class="status-badge" style="background:#3498db">យឺត</span>');
+            if (item.earlyLeave) status.push('<span class="status-badge" style="background:#9b59b6">ចេញមុន</span>');
+            if (status.length === 0) status.push('<span class="status-badge" style="background:#27ae60">វត្តមាន</span>');
+
+            let reasons = [];
+            if (item.lateReason) reasons.push('យឺត: ' + item.lateReason);
+            if (item.earlyReason) reasons.push('ចេញមុន: ' + item.earlyReason);
+
+            const row = `<tr>
+                <td><b>${item.name}</b><br><small>${item.date}</small></td>
+                <td>${item.gender}</td>
+                <td>${item.session}</td>
+                <td>${item.timeIn || '-'} / ${item.timeOut || '-'}</td>
+                <td>${status.join(' ')}</td>
+                <td>${reasons.join('<br>') || '-'}</td>
+                <td>${item.notes || '-'}</td>
+                <td>
+                    <button class="btn btn-edit" onclick="editEntry(${index})">កែ</button>
+                    <button class="btn btn-delete" onclick="deleteEntry(${index})">លុប</button>
+                </td>
+            </tr>`;
+            tbody.innerHTML += row;
+        });
+    }
+
+    // Save to LocalStorage
+    function saveToLocalStorage() {
+        localStorage.setItem('teacherAttendance', JSON.stringify(attendanceData));
+    }
+
+    // Delete
+    function deleteEntry(index) {
+        if (confirm('តើអ្នកពិតជាចង់លុបទិន្នន័យនេះមែនទេ?')) {
+            attendanceData.splice(index, 1);
+            saveToLocalStorage();
+            renderTable();
+        }
+    }
+
+    // Edit
+    function editEntry(index) {
+        const item = attendanceData[index];
+        document.getElementById('teacherName').value = item.name;
+        document.getElementById('gender').value = item.gender;
+        document.getElementById('session').value = item.session;
+        document.getElementById('timeIn').value = item.timeIn;
+        document.getElementById('sigIn').value = item.sigIn;
+        document.getElementById('timeOut').value = item.timeOut;
+        document.getElementById('sigOut').value = item.sigOut;
+        document.getElementById('leavePermitted').checked = item.leave;
+        document.getElementById('absent').checked = item.absent;
+        document.getElementById('isLate').checked = item.isLate;
+        document.getElementById('lateReason').value = item.lateReason;
+        document.getElementById('earlyLeave').checked = item.earlyLeave;
+        document.getElementById('earlyReason').value = item.earlyReason;
+        document.getElementById('otherNotes').value = item.notes;
+        
+        document.getElementById('editIndex').value = index;
+        document.getElementById('saveBtn').innerText = "ធ្វើបច្ចុប្បន្នភាព";
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Search
+    function searchTeacher() {
+        const text = document.getElementById('searchInput').value.toLowerCase();
+        const filtered = attendanceData.filter(item => 
+            item.name.toLowerCase().includes(text)
+        );
+        renderTable(filtered);
+    }
+
+    // Exit
+    function exitApp() {
+        if (confirm('តើអ្នកចង់ចាកចេញឬ?')) {
+            window.close();
+            // Note: window.close() only works if the page was opened by a script.
+            // For a general web app, we might just clear the form.
+            document.getElementById('attendanceForm').reset();
+            alert('កម្មវិធីត្រូវបានសម្អាត!');
+        }
+    }
+</script>
+
+</body>
+</html>
